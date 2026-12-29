@@ -26,7 +26,7 @@ People who are no longer on the list give up their bed automatically. Their row 
 
 ## How private it is
 
-- Anyone with the invitation link sees the names and who sleeps where, and can act for any name. There are no passwords.
+- Anyone with the invitation link sees the names and who sleeps where, and can act for any name. There are no passwords. One person can sign up several people this way.
 - Food needs and body sizes go only to the Google Sheet and are never sent back to the site. The browser they were entered on remembers them.
 - To replace a leaked link, run `node tools/encrypt-list.mjs export.xlsx`, which creates a new key. Commit the new `participants.enc.json`, then paste the script from the organiser page into Apps Script again and deploy it as a new version of the existing deployment.
 

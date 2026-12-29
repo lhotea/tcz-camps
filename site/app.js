@@ -188,6 +188,10 @@ function render() {
   }
   const saved = people.get(me)?.details;
   $('details-saved').hidden = !saved;
+  $('next').hidden = !saved;
+  $('next-text').textContent = room
+    ? `${me} is all set: a bed in ${room}, and food and skis are saved.`
+    : `Food and skis are saved for ${me}. No room chosen yet.`;
   $('details-saved').textContent = storage.get(`details:${me}`)
     ? 'Your answers are saved. You can still change them.'
     : 'Answers for you are already saved from another device. Saving again replaces them.';
@@ -213,7 +217,10 @@ function setMe(name) {
   fillDetails();
   render();
   if (name) document.querySelector('.house').scrollIntoView({ block: 'start' });
-  else $('search').focus();
+  else {
+    $('search').focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }
 }
 
 /* ---------- dragging (pointer events, so it works with fingers too) ---------- */
@@ -340,7 +347,7 @@ form.addEventListener('submit', async (event) => {
 
 $('search').addEventListener('input', drawNames);
 $('leave').addEventListener('click', () => moveTo(''));
-$('not-me').addEventListener('click', () => setMe(null));
+for (const id of ['not-me', 'another']) $(id).addEventListener('click', () => setMe(null));
 document.addEventListener('visibilitychange', refresh);
 window.addEventListener('hashchange', () => location.reload());
 

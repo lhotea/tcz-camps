@@ -39,6 +39,10 @@ button { cursor: pointer; }
 .who input { width: min(100%, 24rem); margin-top: .75rem; padding: .65rem .8rem; background: #fff; border: 2px solid var(--ink); border-radius: 4px; }
 .names { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .9rem; }
 .names button { min-height: 44px; padding: .3rem .8rem; border: 0; border-radius: 4px; background: var(--snow); font-weight: 600; }
+.names .chosen, .swatch.chosen { background: var(--duvet); color: #fff; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; margin-top: .9rem; }
+.swatch { width: 1.5rem; height: 1.1rem; border-radius: 4px; background: var(--snow); }
+.swatch:not(.chosen) { margin-left: .9rem; }
 .names button:hover { background: var(--mine); color: #fff; }
 #no-names { margin-top: .75rem; }
 
@@ -73,8 +77,6 @@ button.bed.free:hover span { background: #fff; text-decoration: underline; }
 /* Ski tracks lead from the door to the rest of the page */
 .snow { padding: 0 1rem 8rem; }
 .snow::before { content: ""; display: block; height: 9px; margin: 1.6rem -1rem 2.2rem; border: solid #a9cddd; border-width: 3px 0; }
-#waiting-names { margin-top: .4rem; max-width: 75ch; }
-form { margin-top: 2.75rem !important; }
 form > * { max-width: 40rem; }
 form > label, legend { display: block; padding: 0; font-weight: 600; }
 form > label { margin-top: 1.4rem; }

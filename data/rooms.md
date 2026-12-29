@@ -3,7 +3,7 @@
 One line per room. Change the names or the number of beds and commit to `main`:
 the site updates itself about a minute later.
 
-Renaming or deleting a room puts the people in it back on the "no room yet" list.
+Renaming or deleting a room leaves the people in it without a room.
 
 | Room | Beds |
 | --- | --- |

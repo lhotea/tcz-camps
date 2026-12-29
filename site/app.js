@@ -163,14 +163,11 @@ function drawRoom({ name, beds: count }) {
 
 function render() {
   if (drag) return; // redrawing would drop the tag being dragged; endDrag() redraws
-  const waiting = names.filter((n) => !roomOf(n));
+  const housed = names.filter(roomOf).length;
 
   const entrance = el('div', 'entrance');
-  entrance.append(el('div', 'portal'), el('p', '', loaded ? `${names.length - waiting.length} of ${names.length} people have a bed` : 'Loading who sleeps where'));
+  entrance.append(el('div', 'portal'), el('p', '', loaded ? `${housed} of ${names.length} people have a bed` : 'Loading who sleeps where'));
   $('rooms').replaceChildren(...camp.rooms.map(drawRoom), entrance);
-
-  $('waiting').hidden = !loaded;
-  $('waiting-names').textContent = waiting.length ? waiting.join(', ') : 'Everyone has a bed.';
 
   $('who').hidden = !!me;
   $('details').hidden = !me;
@@ -203,8 +200,10 @@ function drawNames() {
   const found = names.filter((n) => plain(n).includes(query)).sort((a, b) => a.localeCompare(b));
   $('no-names').hidden = found.length > 0;
   $('names').replaceChildren(...found.map((name) => {
-    const button = el('button', '', name);
+    const room = roomOf(name);
+    const button = el('button', room ? 'chosen' : '', name);
     button.type = 'button';
+    button.title = room || 'No room yet';
     button.addEventListener('click', () => setMe(name));
     return button;
   }));

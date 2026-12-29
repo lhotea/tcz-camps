@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Choose your room</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 16 16 4l14 12v13H2z' fill='%23e3a63c'/><path d='M1 17 16 4l15 13' fill='none' stroke='%231c4a5e' stroke-width='3'/><path d='M11 29V19h10v10z' fill='%23c4212b'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="gate" class="gate" hidden>
+  <h1>You need the invitation link</h1>
+  <p id="gate-text">Open the full link you were sent, including everything after the # sign. If it still doesn't work, ask the organiser for a new one.</p>
+</main>
+
+<div id="app" hidden>
+  <div class="sky">
+    <header class="top">
+      <h1 id="title"></h1>
+      <p id="facts"></p>
+      <p id="offline" class="notice" hidden>Saving isn't connected yet. Anything you choose here stays on this device and nobody else sees it.</p>
+    </header>
+
+    <section id="who" class="who" hidden>
+      <h2>Find your name</h2>
+      <p>Then you can put yourself in a room.</p>
+      <input id="search" type="search" placeholder="Type your name" aria-label="Type your name" autocomplete="off">
+      <div id="names" class="names"></div>
+      <p id="no-names" hidden>Nobody by that name is on the list. Say you're going in Spond, then ask the organiser to update the list.</p>
+    </section>
+
+    <section class="house" aria-label="Rooms">
+      <svg class="roof" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M20 121 500 12l480 109z" fill="#e3a63c"/>
+        <path d="M4 117 500 8l496 109" fill="none" stroke="#fff" stroke-width="16" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="wall">
+        <div class="sgraffito" aria-hidden="true"></div>
+        <div id="rooms" class="rooms"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="snow">
+    <section id="waiting">
+      <h2>No room yet</h2>
+      <p id="waiting-names"></p>
+    </section>
+
+    <form id="details" hidden novalidate>
+      <h2>Food and skis</h2>
+      <p>Only the organiser sees these answers.</p>
+      <p id="details-saved" class="saved" hidden></p>
+
+      <label for="food">Food requirements</label>
+      <textarea id="food" name="food" rows="3" maxlength="500" placeholder="For example vegetarian, or a nut allergy. Leave empty if you eat everything."></textarea>
+
+      <fieldset>
+        <legend>Do you want to rent skis?</legend>
+        <div class="choice">
+          <label><input type="radio" name="skis" value="yes"> Yes, rent skis for me</label>
+          <label><input type="radio" name="skis" value="no"> No, I don't need any</label>
+        </div>
+      </fieldset>
+
+      <div id="sizes" class="sizes" hidden>
+        <label>Height in cm <input name="height" type="number" inputmode="numeric" min="100" max="230" step="1"></label>
+        <label>Weight in kg <input name="weight" type="number" inputmode="numeric" min="25" max="200" step="1"></label>
+        <label>Shoe size (EU) <input name="shoe" type="number" inputmode="decimal" min="28" max="52" step="0.5"></label>
+      </div>
+      <p id="details-error" class="error" role="alert"></p>
+      <button class="primary" type="submit">Save food and skis</button>
+    </form>
+  </div>
+
+  <div id="tray" class="tray" hidden>
+    <div id="tray-tag"></div>
+    <p id="tray-text"></p>
+    <button id="leave" type="button" hidden>Leave room</button>
+    <button id="not-me" type="button">Not you?</button>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

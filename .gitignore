@@ -1,0 +1,6 @@
+dist/
+node_modules/
+# Spond exports hold emails, phone numbers and birth dates. This repo is public.
+*.xlsx
+*.xls
+*.csv

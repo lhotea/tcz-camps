@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Organiser page</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="admin">
+  <h1>Organiser page</h1>
+  <p id="status">Loading</p>
+  <div id="tools" hidden>
+    <section>
+      <h2>Invitation link</h2>
+      <p>Anyone with this link can see the names and choose a room.</p>
+      <p><code id="link"></code></p>
+      <button class="primary" type="button" data-copy="link">Copy link</button>
+    </section>
+
+    <section>
+      <h2>Update the participants</h2>
+      <p>Choose a new Spond export. It is read on this computer and not uploaded anywhere. You can also edit the names by hand, one per line. Keep a name unchanged to keep that person's room.</p>
+      <p><input id="file" type="file" accept=".xlsx" aria-label="Spond export"></p>
+      <textarea id="list" rows="12" aria-label="Participants, one per line" spellcheck="false"></textarea>
+      <p id="difference" role="status"></p>
+      <ol>
+        <li>Copy the encrypted list.</li>
+        <li><a id="edit-list" target="_blank" rel="noopener">Open participants.enc.json on GitHub</a>, replace everything in it with what you copied, and commit.</li>
+        <li>The site updates about a minute later.</li>
+      </ol>
+      <button id="encrypt" class="primary" type="button">Copy encrypted list</button>
+    </section>
+
+    <section>
+      <h2>Connect the Google Sheet</h2>
+      <p>You do this once.</p>
+      <ol>
+        <li>Create a sheet at <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>. Keep it private: it will hold everyone's food needs and sizes.</li>
+        <li>In the sheet, open Extensions, then Apps Script. Replace the code there with the script below and save.</li>
+        <li>Choose Deploy, then New deployment, then the type Web app. Set "Execute as" to Me and "Who has access" to Anyone. Google warns that the app is unverified because you wrote it yourself: choose Advanced and continue.</li>
+        <li>Copy the web app URL, <a id="edit-config" target="_blank" rel="noopener">open config.json on GitHub</a>, put the URL between the quotes after "apiUrl", and commit.</li>
+      </ol>
+      <button class="primary" type="button" data-copy="script">Copy script</button>
+      <textarea id="script" rows="8" readonly aria-label="Script" spellcheck="false"></textarea>
+    </section>
+  </div>
+</main>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

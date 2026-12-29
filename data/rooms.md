@@ -17,4 +17,5 @@ Renaming or deleting a room puts the people in it back on the "no room yet" list
 | Room 8 | 4 |
 | Room 9 | 4 |
 | Room 10 | 4 |
-| Room 11 | 4 |
+| Room 11 | 2 |
+| Room 12 | 2 |

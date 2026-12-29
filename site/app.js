@@ -28,6 +28,7 @@ let people = new Map();
 let me = null;
 let drag = null;
 let loaded = false;
+let takesId = false; // whether the sheet's script is new enough to store ID numbers
 let changes = 0; // answers to a refresh that started before a change are outdated
 let saving = 0;
 
@@ -63,10 +64,11 @@ async function thisDeviceOnly(action, body = {}) {
   return { people: saved };
 }
 
-const accept = (list) => {
+const accept = ({ people: list, takesId: canTakeId = false }) => {
   const next = new Map(list.map((p) => [p.name, p]));
-  const changed = !loaded || JSON.stringify([...next]) !== JSON.stringify([...people]);
+  const changed = !loaded || takesId !== canTakeId || JSON.stringify([...next]) !== JSON.stringify([...people]);
   people = next;
+  takesId = canTakeId;
   loaded = true;
   if (changed) render();
 };
@@ -77,7 +79,7 @@ async function save(action, body) {
   let error;
   try {
     const answer = await call(action, body);
-    if (answer.people && saving === 1) accept(answer.people);
+    if (answer.people && saving === 1) accept(answer);
     error = answer.error;
   } catch {
     error = 'network';
@@ -93,7 +95,7 @@ async function refresh() {
   try {
     const answer = await call('list');
     if (before !== changes) return;
-    if (answer.people) accept(answer.people);
+    if (answer.people) accept(answer);
     else toast(MESSAGES[answer.error] ?? MESSAGES['bad-request']);
   } catch {
     if (!loaded) toast("The rooms couldn't be loaded. Check your connection; this page keeps trying.");
@@ -171,6 +173,8 @@ function render() {
 
   $('who').hidden = !!me;
   $('details').hidden = !me;
+  $('id-form').hidden = !me || !takesId;
+  if (!me) $('next').hidden = true;
   $('tray').hidden = !me;
   if (!me) return drawNames();
 
@@ -186,9 +190,12 @@ function render() {
   const saved = people.get(me)?.details;
   $('details-saved').hidden = !saved;
   $('next').hidden = !saved;
-  $('next-text').textContent = room
-    ? `${me} is all set: a bed in ${room}, and food and skis are saved.`
-    : `Food and skis are saved for ${me}. No room chosen yet.`;
+  const idSaved = !!people.get(me)?.id;
+  $('id-saved').hidden = !idSaved;
+  const missing = [!room && 'a room', takesId && !idSaved && 'the ID or passport number'].filter(Boolean);
+  $('next-text').textContent = missing.length
+    ? `Food and skis are saved for ${me}. Still missing: ${missing.join(' and ')}.`
+    : `${me} is all set: a bed in ${room}, and everything else is saved.`;
   $('details-saved').textContent = storage.get(`details:${me}`)
     ? 'Your answers are saved. You can still change them.'
     : 'Answers for you are already saved from another device. Saving again replaces them.';
@@ -299,6 +306,8 @@ const wantsSkis = () => form.elements.skis.value;
 
 function fillDetails() {
   form.reset();
+  $('id-form').reset();
+  $('id-error').textContent = '';
   const saved = me && storage.get(`details:${me}`);
   if (saved) {
     form.elements.food.value = saved.food;
@@ -340,6 +349,27 @@ form.addEventListener('submit', async (event) => {
   storage.set(`details:${person}`, answer);
   render();
   toast('Saved your food and ski answers.');
+});
+
+/* ---------- ID number: sent to the sheet, never kept on this device ---------- */
+
+$('id-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const input = $('id-number');
+  const number = input.value.trim();
+  $('id-error').textContent = '';
+  if (!/^[A-Za-z0-9][A-Za-z0-9 .\/-]{4,29}$/.test(number)) {
+    $('id-error').textContent = 'Enter the number as printed on your ID card or passport: 5 to 30 letters and digits.';
+    return input.focus();
+  }
+  const button = event.target.querySelector('.primary');
+  const person = me;
+  button.disabled = true;
+  const problem = await save('id', { name: person, id: number });
+  button.disabled = false;
+  if (problem) return ($('id-error').textContent = problem);
+  if (me === person) input.value = '';
+  toast('Saved your ID number.');
 });
 
 /* ---------- start ---------- */

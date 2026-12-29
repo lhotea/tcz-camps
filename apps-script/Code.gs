@@ -5,7 +5,7 @@
 const TOKEN = 'PASTE_TOKEN_HERE';
 
 const SHEET = 'Answers';
-const HEADERS = ['Name', 'Room', 'Room chosen', 'Food needs', 'Rent skis', 'Height (cm)', 'Weight (kg)', 'Shoe size (EU)', 'Food and skis saved'];
+const HEADERS = ['Name', 'Room', 'Room chosen', 'Food needs', 'Rent skis', 'Height (cm)', 'Weight (kg)', 'Shoe size (EU)', 'Food and skis saved', 'ID or passport number'];
 
 function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify(handle_(e))).setMimeType(ContentService.MimeType.JSON);
@@ -20,7 +20,7 @@ function handle_(e) {
   }
   if (!request || request.token !== TOKEN) return { error: 'token' };
 
-  if (request.action === 'list') return { people: readPeople_(sheet_()) };
+  if (request.action === 'list') return { people: readPeople_(sheet_()), takesId: true };
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return { error: 'busy' };
@@ -28,9 +28,10 @@ function handle_(e) {
     const sheet = sheet_();
     const error = request.action === 'room' ? saveRoom_(sheet, request)
       : request.action === 'details' ? saveDetails_(sheet, request)
+      : request.action === 'id' ? saveId_(sheet, request)
       : 'bad-request';
     SpreadsheetApp.flush();
-    const result = { people: readPeople_(sheet) };
+    const result = { people: readPeople_(sheet), takesId: true };
     if (error) result.error = error;
     return result;
   } finally {
@@ -66,7 +67,14 @@ function saveDetails_(sheet, request) {
     .setValues([[text_(food), request.skis ? 'Yes' : 'No'].concat(sizes, [new Date()])]);
 }
 
-/** What participants can see of each other. Food needs and body sizes stay in the sheet. */
+/** request: name, id */
+function saveId_(sheet, request) {
+  const id = String(request.id || '').trim();
+  if (!validName_(request.name) || !/^[A-Za-z0-9][A-Za-z0-9 .\/-]{4,29}$/.test(id)) return 'bad-request';
+  sheet.getRange(rowFor_(sheet, request.name), 10, 1, 1).setValues([[text_(id)]]);
+}
+
+/** What participants can see of each other. Food needs, body sizes and ID numbers stay in the sheet. */
 function readPeople_(sheet) {
   const last = sheet.getLastRow();
   if (last < 2) return [];
@@ -77,7 +85,8 @@ function readPeople_(sheet) {
         name: String(row[0]),
         room: String(row[1]),
         since: row[2] instanceof Date ? row[2].getTime() : 0,
-        details: row[4] !== ''
+        details: row[4] !== '',
+        id: row[9] !== ''
       };
     });
 }
@@ -97,9 +106,11 @@ function sheet_() {
   let sheet = file.getSheetByName(SHEET);
   if (!sheet) {
     sheet = file.insertSheet(SHEET, 0);
-    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
     sheet.setFrozenRows(1);
   }
+  // Also adds the headings of columns that came with a newer version of this script.
+  const heading = sheet.getRange(1, 1, 1, HEADERS.length);
+  if (heading.getValues()[0][HEADERS.length - 1] === '') heading.setValues([HEADERS]).setFontWeight('bold');
   return sheet;
 }
 

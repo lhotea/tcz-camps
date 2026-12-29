@@ -54,6 +54,17 @@ test('Spond export: only people going, cleaned and unique', async () => {
   await assert.rejects(readSpondExport(new ArrayBuffer(40)), /not an .xlsx/);
 });
 
+test('sheet script adds the ID heading to a sheet from the first version', () => {
+  const { rows, post } = fakeScript('secret');
+  post(JSON.stringify({ token: 'secret', action: 'list' }));
+  rows[0].length = 9;
+  rows.push(['Ann', 'Room 1', new Date(), 'None', 'No', '', '', '', new Date()]);
+  const { people } = JSON.parse(JSON.stringify(post(JSON.stringify({ token: 'secret', action: 'list' }))));
+  assert.equal(rows[0][9], 'ID or passport number');
+  assert.equal(people[0].id, false);
+  assert.equal(people[0].room, 'Room 1');
+});
+
 test('sheet script', () => {
   const { rows, post } = fakeScript('secret');
   const send = (body) => post(JSON.stringify({ token: 'secret', ...body }));
@@ -63,7 +74,7 @@ test('sheet script', () => {
 
   assert.deepEqual(post(JSON.stringify({ token: 'wrong', action: 'list' })), { error: 'token' });
   assert.deepEqual(post('{'), { error: 'bad-request' });
-  assert.deepEqual(send({ action: 'list' }), { people: [] });
+  assert.deepEqual(send({ action: 'list' }), { people: [], takesId: true });
 
   room('Ann', 'Room 1');
   assert.equal(roomOf(room('Bo', 'Room 1'), 'Bo'), 'Room 1');
@@ -80,4 +91,11 @@ test('sheet script', () => {
   assert.deepEqual(row.slice(3, 8), ['=SECRET()', 'Yes', 180, 75, 43.5]);
   assert.equal(row[1], 'Room 1', 'saving details keeps the room');
   assert.ok(!/SECRET|180|43\.5/.test(JSON.stringify(saved)), 'answers are not sent to other participants');
+
+  assert.equal(send({ action: 'id', name: 'Bo', id: '=A1+B2' }).error, 'bad-request');
+  const withId = send({ action: 'id', name: 'Bo', id: ' X1234567 ' });
+  assert.equal(row[9], 'X1234567');
+  assert.equal(row[1], 'Room 1');
+  assert.equal(withId.people.find((p) => p.name === 'Bo').id, true);
+  assert.ok(!/X1234567/.test(JSON.stringify(withId)), 'ID numbers are never sent back');
 });

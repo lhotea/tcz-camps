@@ -68,11 +68,22 @@
       </div>
       <p id="details-error" class="error" role="alert"></p>
       <button class="primary" type="submit">Save food and skis</button>
-      <div id="next" class="next" hidden>
-        <p id="next-text"></p>
-        <button id="another" type="button">Sign up someone else</button>
-      </div>
     </form>
+
+    <form id="id-form" hidden novalidate>
+      <h2>ID or passport number</h2>
+      <p>The hostel needs it for check-in. Only the organiser sees it, and this page never shows it again after you save it.</p>
+      <p id="id-saved" class="saved" hidden>Your number is saved. Enter it again only if you want to replace it.</p>
+      <label for="id-number">Number on your ID card or passport</label>
+      <input id="id-number" name="number" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <p id="id-error" class="error" role="alert"></p>
+      <button class="primary" type="submit">Save ID number</button>
+    </form>
+
+    <div id="next" class="next" hidden>
+      <p id="next-text"></p>
+      <button id="another" type="button">Sign up someone else</button>
+    </div>
   </div>
 
   <div id="tray" class="tray" hidden>
